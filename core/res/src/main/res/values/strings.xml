@@ -403,6 +403,8 @@
   <string name="domain_receive_assets_onboarding_description">Sending assets in other networks will result in permanent loss.</string>
   <string name="domain_receive_assets_onboarding_network_name">%s network</string>
   <string name="domain_receive_assets_onboarding_title">Send funds using only</string>
+  <string name="blockchain_unichain">Unichain</string>
+  <string name="blockchain_unichain_testnet">Unichain Testnet</string>
   <string name="email_preface_wc_error">Hi support team, I\'ve encountered an error with code: %s</string>
   <string name="email_subject_wc_error">WalletConnect error</string>
   <string name="error_wrong_wallet_tapped">You have used a card or ring from another wallet. Tap the card or ring associated with this wallet</string>

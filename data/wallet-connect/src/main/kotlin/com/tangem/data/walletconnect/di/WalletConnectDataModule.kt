@@ -8,6 +8,7 @@ import com.tangem.data.walletconnect.DefaultWalletConnectRepository
 import com.tangem.data.walletconnect.initialize.DefaultWcInitializeUseCase
 import com.tangem.data.walletconnect.network.ethereum.WcEthNetwork
 import com.tangem.data.walletconnect.network.solana.WcSolanaNetwork
+import com.tangem.data.walletconnect.network.unichain.WcUnichainNetwork
 import com.tangem.data.walletconnect.pair.*
 import com.tangem.data.walletconnect.request.DefaultWcRequestService
 import com.tangem.data.walletconnect.request.DefaultWcRequestUseCaseFactory
@@ -162,6 +163,22 @@ internal object WalletConnectDataModule {
 
     @Provides
     @Singleton
+    fun wcUnichainNetwork(
+        @SdkMoshi moshi: Moshi,
+        sessionsManager: WcSessionsManager,
+        factories: WcUnichainNetwork.Factories,
+        walletManagersFacade: WalletManagersFacade,
+        wcNetworksConverter: WcNetworksConverter,
+    ): WcUnichainNetwork = WcUnichainNetwork(
+        moshi = moshi,
+        networksConverter = wcNetworksConverter,
+        sessionsManager = sessionsManager,
+        factories = factories,
+        walletManagersFacade = walletManagersFacade,
+    )
+
+    @Provides
+    @Singleton
     fun caipNamespaceDelegate(
         namespaceConverters: Set<@JvmSuppressWildcards WcNamespaceConverter>,
         walletManagersFacade: WalletManagersFacade,
@@ -206,10 +223,11 @@ internal object WalletConnectDataModule {
 
     @Provides
     @Singleton
-    fun diHelperBox(ethNetwork: WcEthNetwork, solanaNetwork: WcSolanaNetwork) = DiHelperBox(
+    fun diHelperBox(ethNetwork: WcEthNetwork, solanaNetwork: WcSolanaNetwork, unichainNetwork: WcUnichainNetwork) = DiHelperBox(
         handlers = setOf(
             ethNetwork,
             solanaNetwork,
+            unichainNetwork,
         ),
     )
 
@@ -218,9 +236,11 @@ internal object WalletConnectDataModule {
     fun namespaceConverters(
         ethNamespaceConverter: WcEthNetwork.NamespaceConverter,
         solanaNamespaceConverter: WcSolanaNetwork.NamespaceConverter,
+        unichainNamespaceConverter: WcUnichainNetwork.NamespaceConverter,
     ): Set<@JvmSuppressWildcards WcNamespaceConverter> = setOf(
         ethNamespaceConverter,
         solanaNamespaceConverter,
+        unichainNamespaceConverter,
     )
 
     @Provides
@@ -245,6 +265,12 @@ internal object WalletConnectDataModule {
         excludedBlockchains: ExcludedBlockchains,
     ): WcSolanaNetwork.NamespaceConverter {
         return WcSolanaNetwork.NamespaceConverter(excludedBlockchains)
+    }
+
+    @Provides
+    @Singleton
+    fun wcUnichainNetworkNamespaceConverter(excludedBlockchains: ExcludedBlockchains): WcUnichainNetwork.NamespaceConverter {
+        return WcUnichainNetwork.NamespaceConverter(excludedBlockchains)
     }
 
     @Provides
